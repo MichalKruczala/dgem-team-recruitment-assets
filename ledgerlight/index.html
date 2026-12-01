@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121A38" />
+    <meta name="description" content="Ledgerlight – AP Anomaly & Resolution Agent. Experience preview with mocked data." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Ledgerlight · AP Anomaly & Resolution Agent (Demo)</title>
+    <script>
+      /* Resolve the theme before first paint (AGEM dark-theme persistence contract). */
+      (function () {
+        try {
+          var pref = localStorage.getItem("dgem-theme") || "system";
+          var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="gradient-bg" aria-hidden="true"></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
