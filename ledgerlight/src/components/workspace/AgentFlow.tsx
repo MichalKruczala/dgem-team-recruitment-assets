@@ -20,13 +20,13 @@ function StepIcon({ state, index }: { state: StepState; index: number }) {
   return <span aria-hidden="true">{index + 1}</span>;
 }
 
-/** The agent's process for one case. Seven columns from xl; a vertical list below, so no step is ever cramped. */
+/** The agent's process for one case. Six columns from xl; a vertical list below, so no step is ever cramped. */
 export function AgentFlow({ c }: { c: ApCase }) {
   const now = useCaseStore((s) => s.demoNow);
   const steps = agentFlow(c, now);
 
   return (
-    <ol aria-label="Agent process" className="grid gap-4 xl:grid-cols-7 xl:gap-0">
+    <ol aria-label="Agent process" className="grid gap-4 xl:grid-cols-6 xl:gap-0">
       {steps.map((step, i) => (
         <li
           key={step.key}
@@ -45,7 +45,9 @@ export function AgentFlow({ c }: { c: ApCase }) {
               className={cn(
                 "dgem-progress-step",
                 STEP_CLASS[step.state],
-                step.current && "h-10 w-10 text-body font-medium ring-4 ring-primary/25 shadow-md",
+                step.current && "h-10 w-10 text-body font-medium ring-4 shadow-md",
+                step.current && !step.slaBreached && "ring-primary/25",
+                step.slaBreached && "animate-pulse ring-red motion-reduce:animate-none",
               )}
             >
               <StepIcon state={step.state} index={i} />
@@ -61,6 +63,11 @@ export function AgentFlow({ c }: { c: ApCase }) {
             >
               {step.caption}
             </span>
+            {step.slaNote && (
+              <span className={cn("text-caption font-medium", step.slaNote.tone === "danger" ? "text-danger-foreground" : "text-warning-foreground")}>
+                {step.slaNote.label}
+              </span>
+            )}
           </span>
         </li>
       ))}

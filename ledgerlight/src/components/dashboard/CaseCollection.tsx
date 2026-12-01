@@ -87,11 +87,12 @@ export function CaseCollection({ orientation }: CaseCollectionProps) {
 
   return (
     <div className={cn("flex min-h-0 flex-col gap-2", !horizontal && "flex-1")}>
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-caption text-muted-foreground" aria-live="polite">
-          Showing {visibleCount} of {cases.length} · most urgent first
-        </p>
-        {horizontal && (
+      {/* The carousel shows the count and scroll arrows; the drawer already has its own count in its header. */}
+      {horizontal && (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-caption text-muted-foreground" aria-live="polite">
+            Showing {visibleCount} of {cases.length} · most urgent first
+          </p>
           <div className="flex gap-2">
             <button type="button" className="dgem-btn dgem-btn-sm dgem-btn--icon dgem-btn--ghost" aria-label="Scroll cases left" onClick={() => scrollByCards(-1)}>
               <ChevronLeft size={16} />
@@ -100,8 +101,8 @@ export function CaseCollection({ orientation }: CaseCollectionProps) {
               <ChevronRight size={16} />
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div
         ref={scrollerRef}

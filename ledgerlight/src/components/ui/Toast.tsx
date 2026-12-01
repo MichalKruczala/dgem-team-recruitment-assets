@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { CheckCircle2, Info } from "lucide-react";
 import { useCaseStore } from "../../store/useCaseStore";
 
 /** Bottom-centred action feedback. Auto-clears after 5s (timer lives in the store). */
@@ -16,12 +16,13 @@ export function Toast() {
         >
           <div className="shrink-0">
             {toastType === "success" ? (
-              <CheckCircle2 className="w-5 h-5 text-accent" />
+              <CheckCircle2 className="w-5 h-5 text-accent" aria-hidden="true" />
             ) : toastType === "info" ? (
-              <Info className="w-5 h-5 text-dgem-light-blue" />
+              <Info className="w-5 h-5 text-dgem-light-blue" aria-hidden="true" />
             ) : (
-              <AlertTriangle className="w-5 h-5 text-yellow" />
+              <Info className="w-5 h-5 text-dgem-yellow" aria-hidden="true" />
             )}
+            <span className="sr-only">{toastType === "warning" ? "Warning: " : toastType === "success" ? "Success: " : ""}</span>
           </div>
           <span className="text-xs sm:text-sm font-bold leading-snug">{toastMessage}</span>
         </div>

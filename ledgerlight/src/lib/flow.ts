@@ -10,9 +10,13 @@ export interface FlowStep {
   state: StepState;
   /** The one stage the case currently sits in. */
   current: boolean;
+  /** SLA status shown under the decision step. Omitted when there is nothing worth saying. */
+  slaNote?: { label: string; tone: "danger" | "warning" };
+  /** True while an open case has breached its SLA: the circle pulses red. */
+  slaBreached?: boolean;
 }
 
-/** Maps a case onto the agent's process flow (retrieve → check → analyse → recommend → hand off → monitor → close). */
+/** Maps a case onto the agent's process flow (retrieve → check → analyse → recommend → decision/hand-off → outcome); the SLA monitor reports on the decision step. */
 export function agentFlow(c: ApCase, now: string): FlowStep[] {
   const sla = slaState(c, now);
   const open = c.caseStatus === "new" || c.caseStatus === "in_review";
@@ -55,12 +59,6 @@ export function agentFlow(c: ApCase, now: string): FlowStep[] {
       state: c.caseStatus === "escalated" ? "warning" : "complete",
     };
 
-  let monitor: Omit<FlowStep, "current">;
-  if (closed) monitor = { key: "monitor", label: "SLA monitor", caption: sla === "met" ? "Met" : "Missed", state: sla === "met" ? "complete" : "warning" };
-  else if (sla === "breached") monitor = { key: "monitor", label: "SLA monitor", caption: "Breached", state: "error" };
-  else if (open) monitor = { key: "monitor", label: "SLA monitor", caption: sla === "at_risk" ? "At risk" : "Running", state: sla === "at_risk" ? "warning" : "pending" };
-  else monitor = { key: "monitor", label: "SLA monitor", caption: sla === "at_risk" ? "At risk" : "Tracking", state: sla === "at_risk" ? "warning" : "active" };
-
   let outcome: Omit<FlowStep, "current">;
   switch (c.caseStatus) {
     case "resolved":
@@ -79,9 +77,17 @@ export function agentFlow(c: ApCase, now: string): FlowStep[] {
       outcome = { key: "outcome", label: "Outcome", caption: "Not yet", state: "pending" };
   }
 
-  // Waiting on the reviewer → decision; with someone else → SLA monitor; finished → outcome.
-  const currentKey = open ? "handoff" : closed ? "outcome" : "monitor";
-  return [retrieve, completeness, analysis, recommend, handoff, monitor, outcome].map((step) => ({
+  // The SLA is reported on the decision step, which stays current until the case closes.
+  if (!closed && sla === "breached") {
+    handoff = { ...handoff, slaNote: { label: "SLA breached", tone: "danger" }, slaBreached: true };
+  } else if (!closed && sla === "at_risk") {
+    handoff = { ...handoff, slaNote: { label: "SLA at risk", tone: "warning" } };
+  } else if (closed && sla === "breached") {
+    handoff = { ...handoff, slaNote: { label: "Closed after SLA", tone: "warning" } };
+  }
+
+  const currentKey = closed ? "outcome" : "handoff";
+  return [retrieve, completeness, analysis, recommend, handoff, outcome].map((step) => ({
     ...step,
     current: step.key === currentKey,
   }));

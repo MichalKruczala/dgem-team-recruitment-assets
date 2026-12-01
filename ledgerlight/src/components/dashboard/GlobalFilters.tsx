@@ -177,17 +177,6 @@ export function GlobalFilters({ variant }: GlobalFiltersProps) {
         )}
       </div>
 
-      {drawer && (
-        <button
-          type="button"
-          onClick={resetDemo}
-          className="dgem-btn dgem-btn-md dgem-btn--ghost gap-2 self-start"
-          title="Restore all mocked cases and rewind the demo clock"
-        >
-          <RotateCcw size={16} aria-hidden="true" />
-          Reset demo
-        </button>
-      )}
     </div>
   );
 }

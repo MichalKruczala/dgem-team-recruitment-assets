@@ -137,7 +137,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
             }),
           ],
         }));
-        get().showToast(`Communicator Agent: ${target} confirmed the fix. ${id} closed ${late ? "after" : "within"} SLA.`, "success");
+        get().showToast(`Communicator Agent: ${target} confirmed the fix. Case closed ${late ? "after" : "within"} SLA.`, "success");
       } else {
         updateCase(id, (x) => ({
           ...x,
@@ -152,7 +152,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
             }),
           ],
         }));
-        get().showToast(`Communicator Agent: no response from ${target} yet on ${id}. SLA monitor is watching.`, "info");
+        get().showToast(`Communicator Agent: no response from ${target} yet. SLA monitor is watching.`, "info");
       }
     }, COMMUNICATOR_REPLY_MS);
   };
@@ -209,7 +209,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
       const c = findCase(id);
       if (!c) return;
       if (!c.dataComplete) {
-        get().showToast(`${id} has incomplete data. Escalate it to a Human Operator instead.`, "warning");
+        get().showToast(`Data is incomplete. Escalate to a Human Operator instead.`, "warning");
         return;
       }
       const now = get().demoNow;
@@ -239,7 +239,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
           }),
         ],
       }));
-      get().showToast(`${id} sent to the Communicator Agent for follow-up with ${target}.${queueHint("handed_off")}`, "success");
+      get().showToast(`Sent to the Communicator Agent for follow-up with ${target}.${queueHint("handed_off")}`, "success");
       scheduleCommunicatorReply(id);
     },
 
@@ -265,7 +265,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
           }),
         ],
       }));
-      get().showToast(`${id} escalated to ${role}.${queueHint("escalated")}`, "warning");
+      get().showToast(`Escalated to ${role}.${queueHint("escalated")}`, "warning");
     },
 
     proposeWriteOff: (id, justification) => {
@@ -291,7 +291,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
         ],
       }));
       get().showToast(
-        `Write-off proposal for ${id} sent to the Financial Controller${eligible ? "" : " as an exception"}.`,
+        `Write-off proposal sent to the Financial Controller${eligible ? "" : " as an exception"}.`,
         eligible ? "info" : "warning",
       );
     },
@@ -318,7 +318,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
           }),
         ],
       }));
-      get().showToast(`${id} marked resolved${late ? " (after SLA)" : " within SLA"}.${queueHint("resolved")}`, late ? "warning" : "success");
+      get().showToast(`Marked resolved${late ? " (after SLA)" : " within SLA"}.${queueHint("resolved")}`, late ? "warning" : "success");
     },
 
     dismissCase: (id, reason) => {
@@ -340,7 +340,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
           }),
         ],
       }));
-      get().showToast(`${id} dismissed as a false positive. Feedback logged for the agent.`, "info");
+      get().showToast(`Dismissed as a false positive. Feedback logged for the agent.`, "info");
     },
 
     reopenCase: (id) => {
@@ -356,7 +356,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
           event(now, { actor: CURRENT_USER.name, actorType: "human", title: "Case reopened", tone: "info" }),
         ],
       }));
-      get().showToast(`${id} reopened and back in your queue.`, "info");
+      get().showToast(`Case reopened and back in your queue.`, "info");
     },
 
     advanceClock: (hours) => {
