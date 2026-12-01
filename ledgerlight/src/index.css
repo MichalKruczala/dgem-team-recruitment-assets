@@ -31,7 +31,8 @@
     scroll-behavior: smooth;
     scroll-snap-type: x proximity;
     scroll-padding-inline: 0.25rem;
-    padding: 0.25rem 0.25rem 0.75rem;
+    /* Top room for the status badges that float over each card's top edge. */
+    padding: 1rem 0.25rem 0.75rem;
   }
   .dgem-carousel > * {
     scroll-snap-align: start;

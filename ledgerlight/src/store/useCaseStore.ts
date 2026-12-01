@@ -14,6 +14,7 @@ import { slaState } from "../lib/sla";
 import type {
   AnomalyType,
   ApCase,
+  AppView,
   CaseFilters,
   CaseStatus,
   HistoryEvent,
@@ -33,9 +34,13 @@ interface CaseState {
   demoNow: string;
   selectedCaseId: string | null;
   filters: CaseFilters;
+  /** Which top-level view is showing: the statistics landing page or the working queue. */
+  activeView: AppView;
   panelMode: PanelMode;
   drawerOpen: boolean;
   invoiceCaseId: string | null;
+  /** True while the dashboard is scrolled far enough that the header and footer bars tuck away. */
+  barsHidden: boolean;
   toastMessage: string | null;
   toastType: ToastType;
   toastId: number;
@@ -48,10 +53,12 @@ interface CaseState {
   setSearch: (search: string) => void;
   resetFilters: () => void;
 
+  setActiveView: (view: AppView) => void;
   setPanelMode: (mode: PanelMode) => void;
   setDrawerOpen: (open: boolean) => void;
   openInvoice: (id: string) => void;
   closeInvoice: () => void;
+  setBarsHidden: (hidden: boolean) => void;
 
   showToast: (message: string, type?: ToastType) => void;
   clearToast: () => void;
@@ -155,9 +162,11 @@ export const useCaseStore = create<CaseState>()((set, get) => {
     demoNow: DEMO_START,
     selectedCaseId: initialSelection(initialCases),
     filters: DEFAULT_FILTERS,
+    activeView: "overview",
     panelMode: "inline",
     drawerOpen: false,
     invoiceCaseId: null,
+    barsHidden: false,
     toastMessage: null,
     toastType: "info",
     toastId: 0,
@@ -176,10 +185,12 @@ export const useCaseStore = create<CaseState>()((set, get) => {
     setSearch: (search) => set((s) => ({ filters: { ...s.filters, search } })),
     resetFilters: () => set({ filters: DEFAULT_FILTERS }),
 
+    setActiveView: (activeView) => set({ activeView, drawerOpen: false }),
     setPanelMode: (panelMode) => set({ panelMode, drawerOpen: false }),
     setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
     openInvoice: (id) => set({ invoiceCaseId: id }),
     closeInvoice: () => set({ invoiceCaseId: null }),
+    setBarsHidden: (barsHidden) => set((s) => (s.barsHidden === barsHidden ? s : { barsHidden })),
 
     showToast: (message, type = "info") => {
       clearTimeout(toastTimer);

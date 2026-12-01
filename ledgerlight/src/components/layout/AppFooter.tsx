@@ -1,7 +1,10 @@
 import { ChevronRight, ShieldCheck } from "lucide-react";
+import { useCaseStore } from "../../store/useCaseStore";
 import { LedgerlightMark } from "../brand/LedgerlightLogo";
 
 export function AppFooter() {
+  const activeView = useCaseStore((s) => s.activeView);
+
   return (
     <footer className="relative flex h-16 shrink-0 items-center gap-4 border-t border-border bg-background px-4">
       <nav aria-label="Breadcrumb" className="min-w-0">
@@ -17,7 +20,7 @@ export function AppFooter() {
           </li>
           <li className="dgem-breadcrumb-item">
             <span className="dgem-breadcrumb-current" aria-current="page">
-              Review queue
+              {activeView === "overview" ? "Statistics overview" : "Review queue"}
             </span>
           </li>
         </ol>

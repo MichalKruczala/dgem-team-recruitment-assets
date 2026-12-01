@@ -1,5 +1,9 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ANOMALY_COLOR, ANOMALY_ORDER } from "../../lib/domain";
 import type { Kpis } from "../../store/selectors";
+
+const AXIS_TICK = { fontSize: 12, fill: "var(--color-muted-foreground)" };
+const OPEN_SWATCH = `linear-gradient(90deg, ${ANOMALY_ORDER.map((t) => ANOMALY_COLOR[t]).join(", ")})`;
 
 export function AnomalyMixChart({ data }: { data: Kpis["byType"] }) {
   return (
@@ -7,23 +11,16 @@ export function AnomalyMixChart({ data }: { data: Kpis["byType"] }) {
       <figcaption className="flex items-center justify-between gap-2 text-caption text-muted-foreground">
         <span className="font-medium text-foreground">Anomalies by type</span>
         <span className="flex items-center gap-3">
-          <Legend color="var(--chart-1)" label="Open" />
-          <Legend color="var(--chart-2)" label="Closed" />
+          <Legend label="Open (colour by type)" swatch={OPEN_SWATCH} />
+          <Legend label="Closed" swatch="var(--color-foreground)" />
         </span>
       </figcaption>
       <div className="mt-2 min-h-0 flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: -24 }} barCategoryGap={8}>
             <CartesianGrid vertical={false} stroke="var(--color-border)" />
-            <XAxis
-              dataKey="label"
-              tickLine={false}
-              axisLine={false}
-              interval={0}
-              tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
-              height={24}
-            />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }} />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} tick={AXIS_TICK} height={24} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS_TICK} />
             <Tooltip
               cursor={{ fill: "var(--color-muted)" }}
               contentStyle={{
@@ -34,8 +31,13 @@ export function AnomalyMixChart({ data }: { data: Kpis["byType"] }) {
                 color: "var(--color-foreground)",
               }}
             />
-            <Bar dataKey="open" name="Open" stackId="a" fill="var(--chart-1)" />
-            <Bar dataKey="closed" name="Closed" stackId="a" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="open" name="Open" stackId="a">
+              {data.map((d) => (
+                <Cell key={d.type} fill={ANOMALY_COLOR[d.type]} />
+              ))}
+            </Bar>
+            {/* Closed is one neutral tone for every type, so it never blends into an Open colour. */}
+            <Bar dataKey="closed" name="Closed" stackId="a" fill="var(--color-foreground)" stroke="var(--color-background)" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -43,10 +45,11 @@ export function AnomalyMixChart({ data }: { data: Kpis["byType"] }) {
   );
 }
 
-function Legend({ color, label }: { color: string; label: string }) {
+/** Open bars take their type colour, Closed is a single neutral; the swatches mirror that. */
+function Legend({ label, swatch }: { label: string; swatch: string }) {
   return (
     <span className="inline-flex items-center gap-1">
-      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
+      <span className="h-2 w-4 rounded-full" style={{ background: swatch }} aria-hidden="true" />
       {label}
     </span>
   );

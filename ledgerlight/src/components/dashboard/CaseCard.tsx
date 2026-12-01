@@ -10,7 +10,20 @@ interface CaseCardProps {
   c: ApCase;
   selected: boolean;
   onSelect: (id: string) => void;
+  /** Width / sizing utilities for the outer wrapper (the badge floats over its top edge). */
   className?: string;
+}
+
+/** `new` and `in review` get a solid edge badge; every other status keeps its AGEM status pill. */
+function EdgeBadge({ c }: { c: ApCase }) {
+  const base = "absolute -top-3 right-3 z-10 shadow-sm";
+  if (c.caseStatus === "new") {
+    return <span className={cn(base, "rounded-full bg-dgem-green px-3 py-0.5 text-small font-medium text-dgem-dark-blue")}>New</span>;
+  }
+  if (c.caseStatus === "in_review") {
+    return <span className={cn(base, "rounded-full bg-dgem-orange px-3 py-0.5 text-small font-medium text-dgem-dark-blue")}>In review</span>;
+  }
+  return <StatusPill status={c.caseStatus} className={base} />;
 }
 
 export function CaseCard({ c, selected, onSelect, className }: CaseCardProps) {
@@ -18,57 +31,57 @@ export function CaseCard({ c, selected, onSelect, className }: CaseCardProps) {
   const debit = c.amount < 0;
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(c.id)}
-      aria-pressed={selected}
-      aria-label={`${c.id}, invoice ${c.invoiceNumber}, ${c.vendor}`}
-      className={cn(
-        "dgem-card flex shrink-0 flex-col gap-3 p-4 text-left transition-shadow duration-200 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        selected && "bg-background shadow-md ring-2 ring-primary",
-        className,
-      )}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <AnomalyBadge type={c.anomalyType} short />
-        <StatusPill status={c.caseStatus} />
-      </div>
+    // The card clips its content (overflow: hidden), so the badge is a sibling placed over the card's top edge.
+    <div className={cn("relative shrink-0", className)}>
+      <EdgeBadge c={c} />
+      <button
+        type="button"
+        onClick={() => onSelect(c.id)}
+        aria-pressed={selected}
+        aria-label={`${c.id}, invoice ${c.invoiceNumber}, ${c.vendor}`}
+        className={cn(
+          "dgem-card h-full w-full gap-2 p-3 pt-4 text-left transition-shadow duration-200 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          selected && "bg-background shadow-md ring-2 ring-primary",
+        )}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <AnomalyBadge type={c.anomalyType} short />
+          <SlaBadge c={c} />
+        </div>
 
-      <div className="min-w-0">
-        <div className="truncate text-h4 font-medium">{c.invoiceNumber}</div>
-        <div className="mt-1 truncate text-caption text-muted-foreground">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="truncate text-h4 font-medium">{c.invoiceNumber}</span>
+          <span className="shrink-0 text-h4 font-medium tabular-nums" title={debit ? "Debit balance" : "Gross amount"}>
+            {debit && "−"}
+            {formatMoney(Math.abs(c.amount), c.currency)}
+          </span>
+        </div>
+
+        <div className="truncate text-caption text-muted-foreground">
           {c.id} · {c.vendor}
         </div>
-      </div>
 
-      <div className="text-caption text-foreground line-clamp-2 min-h-[2.8em]">{c.anomalyLabel}</div>
-
-      <div className="mt-auto flex items-end justify-between gap-2">
-        <div className="min-w-0">
-          <div className="text-h3 font-medium tabular-nums">{formatMoney(Math.abs(c.amount), c.currency)}</div>
-          <div className="text-caption text-muted-foreground">{debit ? "Debit balance" : "Gross amount"}</div>
-        </div>
-        <div className="flex flex-col items-end gap-1">
-          <SlaBadge c={c} />
+        <div className="flex items-center justify-between gap-2 text-caption">
+          <span className="min-w-0 flex-1 truncate">{c.anomalyLabel}</span>
           {suspected > 0 && (
-            <span className="inline-flex items-center gap-1 text-caption text-danger-foreground">
+            <span className="inline-flex shrink-0 items-center gap-1 text-danger-foreground">
               <AlertCircle size={12} aria-hidden="true" />
-              {suspected} suspected
+              {suspected}
             </span>
           )}
         </div>
-      </div>
-    </button>
+      </button>
+    </div>
   );
 }
 
 export function CaseCardSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("dgem-card flex shrink-0 flex-col gap-3 p-4", className)} aria-hidden="true">
+    <div className={cn("dgem-card shrink-0 gap-2 p-3 pt-4", className)} aria-hidden="true">
       <div className="dgem-skeleton h-5 w-24 rounded-full" />
       <div className="dgem-skeleton h-4 w-40 rounded" />
       <div className="dgem-skeleton h-3 w-32 rounded" />
-      <div className="dgem-skeleton mt-auto h-6 w-28 rounded" />
+      <div className="dgem-skeleton h-3 w-44 rounded" />
     </div>
   );
 }

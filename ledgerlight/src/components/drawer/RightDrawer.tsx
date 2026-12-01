@@ -11,7 +11,7 @@ const PEEK_VISIBLE_MS = 1600;
 const HOVER_CLOSE_DELAY_MS = 200;
 
 /** Docked mode: filters + case list slide in from the right edge on hover. No backdrop. */
-export function RightDrawer() {
+export function RightDrawer({ enabled = true }: { enabled?: boolean }) {
   const panelMode = useCaseStore((s) => s.panelMode);
   const open = useCaseStore((s) => s.drawerOpen);
   const setDrawerOpen = useCaseStore((s) => s.setDrawerOpen);
@@ -67,7 +67,7 @@ export function RightDrawer() {
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
-  if (!docked) return null;
+  if (!docked || !enabled) return null;
 
   const dock = () => {
     setPanelMode("inline");

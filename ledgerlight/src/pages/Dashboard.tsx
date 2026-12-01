@@ -1,50 +1,65 @@
-import { PanelRight } from "lucide-react";
-import { CaseCollection } from "../components/dashboard/CaseCollection";
-import { GlobalFilters } from "../components/dashboard/GlobalFilters";
-import { KpiStrip } from "../components/dashboard/KpiStrip";
-import { PageIntro } from "../components/dashboard/PageIntro";
+import { useEffect, useRef } from "react";
+import { ReviewQueue } from "../components/dashboard/ReviewQueue";
+import { StatisticsOverview } from "../components/dashboard/StatisticsOverview";
 import { RightDrawer } from "../components/drawer/RightDrawer";
 import { InvoiceModal } from "../components/invoice/InvoiceModal";
-import { CaseWorkspace } from "../components/workspace/CaseWorkspace";
-import { QUEUE_META } from "../lib/domain";
-import { useFilteredCases } from "../store/selectors";
+import { viewPanelId, viewTabId } from "../components/layout/ViewSwitcher";
 import { useCaseStore } from "../store/useCaseStore";
 
-/** Main view: overview → filters + case carousel (or docked drawer) → selected case workspace. */
+/** Tuck the bars away once the user is a third of the way down; bring them back at the top. */
+const HIDE_AT_FRACTION = 1 / 3;
+const SHOW_AT_TOP_PX = 8;
+/** Pages that barely scroll keep their bars, otherwise hiding them would remove the scroll range itself. */
+const MIN_SCROLL_RANGE_PX = 400;
+
+/** Hosts the two views (statistics landing, review queue) and the overlays that belong to the queue. */
 export function Dashboard() {
-  const panelMode = useCaseStore((s) => s.panelMode);
-  const queue = useCaseStore((s) => s.filters.queue);
-  const setDrawerOpen = useCaseStore((s) => s.setDrawerOpen);
-  const matching = useFilteredCases().length;
-  const docked = panelMode === "drawer";
+  const activeView = useCaseStore((s) => s.activeView);
+  const setBarsHidden = useCaseStore((s) => s.setBarsHidden);
+  const scrollRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const range = el.scrollHeight - el.clientHeight;
+      const hidden = useCaseStore.getState().barsHidden;
+      if (!hidden && range > MIN_SCROLL_RANGE_PX && el.scrollTop > range * HIDE_AT_FRACTION) setBarsHidden(true);
+      else if (hidden && el.scrollTop <= SHOW_AT_TOP_PX) setBarsHidden(false);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      window.cancelAnimationFrame(frame);
+      setBarsHidden(false);
+    };
+  }, [setBarsHidden]);
+
+  // Each view starts at the top with the bars visible, so the switcher is never hidden after a switch.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    setBarsHidden(false);
+  }, [activeView, setBarsHidden]);
 
   return (
-    <main className="dgem-scrollbar relative flex-1 overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 p-4 sm:p-8">
-        <PageIntro />
-        <KpiStrip />
-
-        {docked ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-border-strong px-4 py-3">
-            <p className="text-body text-muted-foreground">
-              Cases and filters are docked in the side panel · {matching} in “{QUEUE_META[queue].label}”.
-            </p>
-            <button type="button" className="dgem-btn dgem-btn-md dgem-btn--ghost gap-2" onClick={() => setDrawerOpen(true)}>
-              <PanelRight size={16} aria-hidden="true" />
-              Open panel
-            </button>
-          </div>
-        ) : (
-          <section aria-label="Cases" className="flex flex-col gap-4">
-            <GlobalFilters variant="inline" />
-            <CaseCollection orientation="horizontal" />
-          </section>
-        )}
-
-        <CaseWorkspace />
+    <main ref={scrollRef} className="dgem-scrollbar relative min-h-0 flex-1 overflow-y-auto">
+      <div
+        role="tabpanel"
+        id={viewPanelId(activeView)}
+        aria-labelledby={viewTabId(activeView)}
+        className="mx-auto w-full max-w-[1440px] p-4 sm:p-8"
+      >
+        {activeView === "overview" ? <StatisticsOverview /> : <ReviewQueue />}
       </div>
 
-      <RightDrawer />
+      <RightDrawer enabled={activeView === "queue"} />
       <InvoiceModal />
     </main>
   );

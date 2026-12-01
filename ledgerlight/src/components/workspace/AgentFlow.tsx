@@ -1,5 +1,4 @@
 import { AlertTriangle, Check, X } from "lucide-react";
-import { Fragment } from "react";
 import { cn } from "../../lib/cn";
 import { agentFlow, type StepState } from "../../lib/flow";
 import { useCaseStore } from "../../store/useCaseStore";
@@ -21,41 +20,50 @@ function StepIcon({ state, index }: { state: StepState; index: number }) {
   return <span aria-hidden="true">{index + 1}</span>;
 }
 
-/** End-to-end agent process for the selected case, as a horizontal progress rail. */
+/** The agent's process for one case. Seven columns from xl; a vertical list below, so no step is ever cramped. */
 export function AgentFlow({ c }: { c: ApCase }) {
   const now = useCaseStore((s) => s.demoNow);
   const steps = agentFlow(c, now);
 
   return (
-    <section aria-label="Agent flow" className="dgem-card">
-      <div className="dgem-card-body overflow-x-auto">
-        <ol className="flex min-w-[720px] items-start">
-          {steps.map((step, i) => (
-            <Fragment key={step.key}>
-              <li
-                className="flex w-24 shrink-0 flex-col items-center gap-2 text-center"
-                aria-current={step.state === "active" ? "step" : undefined}
-              >
-                <span className={cn("dgem-progress-step", STEP_CLASS[step.state])}>
-                  <StepIcon state={step.state} index={i} />
-                </span>
-                <span className="text-caption font-medium">{step.label}</span>
-                <span
-                  className={cn(
-                    "text-caption",
-                    step.state === "error" ? "text-danger-foreground" : step.state === "warning" ? "text-warning-foreground" : "text-muted-foreground",
-                  )}
-                >
-                  {step.caption}
-                </span>
-              </li>
-              {i < steps.length - 1 && (
-                <li aria-hidden="true" className="mt-4 h-px flex-1 bg-border-strong" />
+    <ol aria-label="Agent process" className="grid gap-4 xl:grid-cols-7 xl:gap-0">
+      {steps.map((step, i) => (
+        <li
+          key={step.key}
+          className="relative flex items-start gap-3 xl:flex-col xl:items-center xl:gap-2 xl:text-center"
+          aria-current={step.current ? "step" : undefined}
+        >
+          {i < steps.length - 1 && (
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-4 left-5 top-10 w-px bg-border-strong xl:bottom-auto xl:left-1/2 xl:top-5 xl:h-px xl:w-full"
+            />
+          )}
+          {/* Every circle sits in the same 40px slot, so the connector stays centred whatever the circle size. */}
+          <span className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center">
+            <span
+              className={cn(
+                "dgem-progress-step",
+                STEP_CLASS[step.state],
+                step.current && "h-10 w-10 text-body font-medium ring-4 ring-primary/25 shadow-md",
               )}
-            </Fragment>
-          ))}
-        </ol>
-      </div>
-    </section>
+            >
+              <StepIcon state={step.state} index={i} />
+            </span>
+          </span>
+          <span className="flex min-w-0 flex-col xl:items-center">
+            <span className={cn("text-caption", step.current ? "font-bold" : "font-medium")}>{step.label}</span>
+            <span
+              className={cn(
+                "text-caption",
+                step.state === "error" ? "text-danger-foreground" : step.state === "warning" ? "text-warning-foreground" : "text-muted-foreground",
+              )}
+            >
+              {step.caption}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }

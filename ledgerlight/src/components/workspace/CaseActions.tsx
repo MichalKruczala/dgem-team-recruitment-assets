@@ -10,8 +10,8 @@ type DialogKind = "escalate" | "write_off" | "dismiss" | null;
 
 interface CaseActionsProps {
   c: ApCase;
-  /** "stack" for the narrow decision panel and modal sidebar. */
-  layout?: "row" | "stack";
+  /** "stack" for the narrow decision panel and modal sidebar, "bar" for the compact floating bar. */
+  layout?: "row" | "stack" | "bar";
 }
 
 /** Reviewer decisions. Every action updates the store, appends history and raises a toast. */
@@ -32,7 +32,11 @@ export function CaseActions({ c, layout = "row" }: CaseActionsProps) {
 
   const variant = (action: typeof rec) => (rec === action ? "dgem-btn--filled" : "dgem-btn--outlined");
   const stack = layout === "stack";
-  const btn = cn("dgem-btn dgem-btn-md gap-2", stack && "w-full justify-start");
+  const compact = layout === "bar";
+  const iconSize = compact ? 14 : 16;
+  const btn = compact ? "dgem-btn dgem-btn-sm gap-1" : cn("dgem-btn dgem-btn-md gap-2", stack && "w-full justify-start");
+  /** Compact buttons use a short visible label; the full one stays as the accessible name and tooltip. */
+  const text = (full: string, short: string) => (compact ? { label: short, full } : { label: full, full });
 
   let hint: string | null = null;
   if (!c.dataComplete && open) hint = "Data is incomplete, so the agent allows only escalation to a Human Operator.";
@@ -41,53 +45,65 @@ export function CaseActions({ c, layout = "row" }: CaseActionsProps) {
   else if (c.caseStatus === "write_off_proposed") hint = "Waiting for Financial Controller approval of the write-off.";
   else if (closed) hint = "Case closed. Reopen it if the issue comes back.";
 
+  const reopen = text("Reopen case", "Reopen");
   if (closed) {
     return (
       <div className="flex flex-col gap-3">
-        {hint && <ActionHint text={hint} />}
-        <button type="button" className={cn(btn, "dgem-btn--outlined self-start")} onClick={() => reopenCase(c.id)}>
-          <Undo2 size={16} aria-hidden="true" />
-          Reopen case
+        {hint && !compact && <ActionHint text={hint} />}
+        <button
+          type="button"
+          className={cn(btn, "dgem-btn--outlined self-start")}
+          aria-label={reopen.full}
+          onClick={() => reopenCase(c.id)}
+        >
+          <Undo2 size={iconSize} aria-hidden="true" />
+          {reopen.label}
         </button>
       </div>
     );
   }
 
+  const send = text("Send to Communicator Agent", "Send");
+  const escalate = text("Escalate…", "Escalate…");
+  const writeOff = text("Propose write-off…", "Write-off…");
+  const resolve = text("Mark resolved", "Resolve");
+  const dismiss = text("Dismiss as false positive", "Dismiss");
+
   return (
     <div className="flex flex-col gap-3">
       <div className={cn("flex gap-2", stack ? "flex-col" : "flex-wrap")}>
         {canSend && (
-          <button type="button" className={cn(btn, variant("send_to_communicator"))} onClick={() => sendToCommunicator(c.id)}>
-            <Send size={16} aria-hidden="true" />
-            Send to Communicator Agent
+          <button type="button" className={cn(btn, variant("send_to_communicator"))} aria-label={send.full} title={send.full} onClick={() => sendToCommunicator(c.id)}>
+            <Send size={iconSize} aria-hidden="true" />
+            {send.label}
           </button>
         )}
         {canEscalate && (
-          <button type="button" className={cn(btn, variant("escalate"))} onClick={() => setDialog("escalate")}>
-            <ShieldAlert size={16} aria-hidden="true" />
-            Escalate…
+          <button type="button" className={cn(btn, variant("escalate"))} aria-label={escalate.full} title={escalate.full} onClick={() => setDialog("escalate")}>
+            <ShieldAlert size={iconSize} aria-hidden="true" />
+            {escalate.label}
           </button>
         )}
         {canWriteOff && (
-          <button type="button" className={cn(btn, variant("propose_write_off"))} onClick={() => setDialog("write_off")}>
-            <Eraser size={16} aria-hidden="true" />
-            Propose write-off…
+          <button type="button" className={cn(btn, variant("propose_write_off"))} aria-label={writeOff.full} title={writeOff.full} onClick={() => setDialog("write_off")}>
+            <Eraser size={iconSize} aria-hidden="true" />
+            {writeOff.label}
           </button>
         )}
         {canResolve && (
-          <button type="button" className={cn(btn, "dgem-btn--ghost")} onClick={() => markResolved(c.id)}>
-            <CheckCircle2 size={16} aria-hidden="true" />
-            Mark resolved
+          <button type="button" className={cn(btn, "dgem-btn--ghost")} aria-label={resolve.full} title={resolve.full} onClick={() => markResolved(c.id)}>
+            <CheckCircle2 size={iconSize} aria-hidden="true" />
+            {resolve.label}
           </button>
         )}
         {open && (
-          <button type="button" className={cn(btn, "dgem-btn--ghost")} onClick={() => setDialog("dismiss")}>
-            <CircleSlash size={16} aria-hidden="true" />
-            Dismiss as false positive
+          <button type="button" className={cn(btn, "dgem-btn--ghost")} aria-label={dismiss.full} title={dismiss.full} onClick={() => setDialog("dismiss")}>
+            <CircleSlash size={iconSize} aria-hidden="true" />
+            {dismiss.label}
           </button>
         )}
       </div>
-      {hint && <ActionHint text={hint} />}
+      {hint && !compact && <ActionHint text={hint} />}
 
       <EscalateDialog
         open={dialog === "escalate"}

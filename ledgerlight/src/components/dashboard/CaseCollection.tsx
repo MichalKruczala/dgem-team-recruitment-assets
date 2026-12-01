@@ -105,7 +105,7 @@ export function CaseCollection({ orientation }: CaseCollectionProps) {
 
       <div
         ref={scrollerRef}
-        className={cn(horizontal ? "dgem-carousel" : "dgem-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1 pr-2")}
+        className={cn(horizontal ? "dgem-carousel" : "dgem-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1 pb-1 pr-2 pt-4")}
         aria-label="Anomaly cases"
       >
         {cards.map((c) => (

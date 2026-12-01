@@ -207,3 +207,4 @@ export interface CaseFilters {
 
 export type ToastType = "success" | "info" | "warning";
 export type PanelMode = "inline" | "drawer";
+export type AppView = "overview" | "queue";

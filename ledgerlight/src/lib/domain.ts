@@ -116,6 +116,18 @@ export const ANOMALY_ORDER: AnomalyType[] = [
   "incomplete_data",
 ];
 
+/** Chart fill per anomaly type. Hues are spread apart (no two blues or greens side by side); blocked is a
+ *  pastel red mixed from the red token, and data gaps stay neutral grey. All values stay token-based. */
+export const ANOMALY_COLOR: Record<AnomalyType, string> = {
+  blocked_invoice: "color-mix(in srgb, var(--color-red) 60%, white)",
+  debit_balance: "var(--chart-8)",
+  future_dated: "var(--chart-3)",
+  goods_receipt: "var(--chart-4)",
+  unposted_invoice: "var(--chart-2)",
+  write_off_candidate: "var(--chart-7)",
+  incomplete_data: "var(--grey-500)",
+};
+
 interface StatusMeta {
   label: string;
   /** dgem-status modifier from the design system. */

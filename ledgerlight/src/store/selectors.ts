@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import { ANOMALY_META, ANOMALY_ORDER, QUEUE_META, QUEUE_ORDER } from "../lib/domain";
+import { ANOMALY_META, ANOMALY_ORDER, QUEUE_META, QUEUE_ORDER, STATUS_ORDER } from "../lib/domain";
 import { isClosed, slaRemainingMs, slaState } from "../lib/sla";
-import type { AnomalyType, ApCase, CaseFilters, QueueFilter } from "../types/case";
+import type { AnomalyType, ApCase, CaseFilters, CaseStatus, QueueFilter } from "../types/case";
 import { useCaseStore } from "./useCaseStore";
 
 const SEVERITY_RANK = { high: 0, medium: 1, low: 2 } as const;
@@ -67,6 +67,8 @@ export interface Kpis {
   closedTotal: number;
   classificationAccuracy: number;
   byType: Array<{ type: AnomalyType; label: string; open: number; closed: number }>;
+  byStatus: Array<{ status: CaseStatus; count: number }>;
+  total: number;
 }
 
 export function computeKpis(cases: ApCase[], now: string): Kpis {
@@ -85,6 +87,8 @@ export function computeKpis(cases: ApCase[], now: string): Kpis {
     closedWithinSla: closed.filter((c) => slaState(c, now) === "met").length,
     closedTotal: closed.length,
     classificationAccuracy: reviewed.length ? ((reviewed.length - falsePositives) / reviewed.length) * 100 : 100,
+    total: cases.length,
+    byStatus: STATUS_ORDER.map((status) => ({ status, count: cases.filter((c) => c.caseStatus === status).length })),
     byType: ANOMALY_ORDER.map((type) => ({
       type,
       label: ANOMALY_META[type].short,

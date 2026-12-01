@@ -46,21 +46,20 @@ export function DecisionPanel({ c }: { c: ApCase }) {
       : "You (AP Senior Accountant)";
 
   return (
-    <section aria-labelledby="decision-title" className="dgem-card h-full">
-      <div className="dgem-card-body flex flex-col gap-6">
-        <div className="flex items-center justify-between gap-2">
-          <h3 id="decision-title" className="text-h3 font-medium">
-            Decision &amp; SLA
-          </h3>
-          <button type="button" className="dgem-btn dgem-btn-md dgem-btn--outlined gap-2" onClick={() => openInvoice(c.id)}>
-            <ScanSearch size={16} aria-hidden="true" />
-            Inspect &amp; decide
-          </button>
-        </div>
+    <section aria-labelledby="decision-title" className="flex flex-col gap-6 border-t border-border pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="decision-title" className="text-h4 font-medium">
+          Decision &amp; SLA
+        </h3>
+        <button type="button" className="dgem-btn dgem-btn-md dgem-btn--outlined gap-2" onClick={() => openInvoice(c.id)}>
+          <ScanSearch size={16} aria-hidden="true" />
+          View invoice &amp; decide
+        </button>
+      </div>
 
+      <div className="grid gap-6 md:grid-cols-2">
         <SlaMeter c={c} />
-
-        <dl className="grid grid-cols-2 gap-4 text-body">
+        <dl className="flex flex-col gap-3 text-body">
           <div>
             <dt className="text-caption text-muted-foreground">Current owner</dt>
             <dd className="mt-1 font-medium">{owner}</dd>
@@ -70,9 +69,9 @@ export function DecisionPanel({ c }: { c: ApCase }) {
             <dd className="mt-1 font-medium">{DECISION_LABEL[c.userDecision]}</dd>
           </div>
         </dl>
-
-        <CaseActions c={c} />
       </div>
+
+      <CaseActions c={c} />
     </section>
   );
 }

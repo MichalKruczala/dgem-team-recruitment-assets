@@ -1,11 +1,13 @@
 import { FlaskConical, Moon, Sun } from "lucide-react";
+import { cn } from "../../lib/cn";
 import { CURRENT_USER } from "../../lib/domain";
 import { initials } from "../../lib/format";
 import { useTheme } from "../../lib/theme";
 import { LedgerlightLogo } from "../brand/LedgerlightLogo";
+import { ViewSwitcher } from "./ViewSwitcher";
 
-function Separator() {
-  return <div className="hidden h-6 w-px bg-border md:block" aria-hidden="true" />;
+function Separator({ className }: { className?: string }) {
+  return <div className={cn("h-6 w-px shrink-0 bg-border", className)} aria-hidden="true" />;
 }
 
 export function AppHeader() {
@@ -17,14 +19,10 @@ export function AppHeader() {
         <a href="/" aria-label="Ledgerlight home" className="rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
           <LedgerlightLogo />
         </a>
+        <Separator className="hidden lg:block" />
+        <span className="hidden truncate text-body font-medium lg:block">AP Anomaly &amp; Resolution Agent</span>
         <Separator />
-        <span className="hidden truncate text-body font-medium md:block">AP Anomaly &amp; Resolution Agent</span>
-        <Separator />
-        <nav aria-label="Primary" className="hidden lg:block">
-          <a href="/" className="dgem-nav-link text-sm" aria-current="page">
-            Review queue
-          </a>
-        </nav>
+        <ViewSwitcher />
       </div>
 
       <div className="flex items-center gap-3">
@@ -33,7 +31,7 @@ export function AppHeader() {
           title="Experience preview: mocked ERP, workflow, ICC and IBI data. No backend, no login, no postings."
         >
           <FlaskConical size={12} aria-hidden="true" />
-          Demo · mocked data
+          Demo<span className="hidden xl:inline"> · mocked data</span>
         </span>
         <button
           type="button"
