@@ -1,0 +1,72 @@
+AGEM Design System — Proprietary Software License
+Copyright (c) 2026 Capgemini BSv. All rights reserved.
+
+This license governs the use of the "@dgem/design-system" package and all of its
+contents, including without limitation its source code, build artifacts (such as
+dist/dgem.css), configuration, documentation, design tokens, and assets
+(collectively, the "Software"). The Software is the confidential and proprietary
+property of Capgemini SE and its affiliates and subsidiaries (collectively,
+"Capgemini") and is part of the AGEM platform.
+
+The Software is licensed, not sold. By accessing, installing, copying, or using
+the Software you agree to the terms below. If you do not agree, you must not
+access or use the Software.
+
+1. PERMITTED USERS
+   The Software may be used solely by Capgemini and by its officers, employees,
+   and contractors acting on Capgemini's behalf, and only for Capgemini's
+   internal business purposes in connection with the development, operation, and
+   maintenance of the AGEM platform and Capgemini deliverables. No rights are
+   granted to any other person or entity.
+
+2. LICENSE GRANT
+   Subject to these terms, Capgemini is granted a non-exclusive, non-transferable,
+   non-sublicensable right to use, reproduce, and modify the Software internally
+   for the purposes described in Section 1.
+
+3. RESTRICTIONS
+   Except as expressly permitted above, you may not:
+   (a) use the Software, in whole or in part, for the benefit of any third party
+       that is not Capgemini;
+   (b) distribute, publish, sell, rent, lease, sublicense, or otherwise make the
+       Software available to any third party;
+   (c) remove, alter, or obscure any copyright, trademark, or proprietary notices;
+   (d) use the Capgemini or AGEM names, logos, or trademarks except as required to
+       use the Software internally as permitted herein.
+   Any deliverable produced for a Capgemini client that incorporates the Software
+   must keep the Software itself confidential and must not redistribute the
+   Software as a standalone product.
+
+4. OWNERSHIP
+   The Software is and remains the exclusive property of Capgemini. No title to or
+   ownership of the Software is transferred. All rights not expressly granted are
+   reserved by Capgemini.
+
+5. CONFIDENTIALITY
+   The Software is Capgemini Confidential Information and must be protected with at
+   least the same degree of care used to protect your own confidential information,
+   and in no event less than reasonable care.
+
+6. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+7. LIMITATION OF LIABILITY
+   TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL CAPGEMINI
+   BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE
+   DAMAGES, OR ANY LOSS OF PROFITS OR DATA, ARISING OUT OF OR RELATED TO THE USE OF
+   OR INABILITY TO USE THE SOFTWARE.
+
+8. TERMINATION
+   This license terminates automatically upon any breach of its terms. Upon
+   termination, you must cease all use of the Software and destroy all copies in
+   your possession or control. Sections 4–7 survive termination.
+
+9. GOVERNING LAW
+   This license shall be governed by and construed in accordance with the laws
+   applicable to the relevant Capgemini contracting entity, without regard to
+   conflict-of-laws principles.
+
+For licensing questions or permissions beyond the scope of this license, contact
+the AGEM platform team at Capgemini.

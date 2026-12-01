@@ -1,0 +1,280 @@
+/*
+ * AGEM Design System – Mermaid diagrams
+ *
+ * Partial of components.css. Do not import directly – import
+ * "@dgem/design-system/components" (the barrel) instead.
+ *
+ * Mermaid paints its own palette into the SVG it renders: a fixed set of
+ * hex values chosen at render time. That output is frozen, so a diagram
+ * rendered in light mode stays a white slab on a navy page after the theme
+ * flips, and a diagram rendered in dark mode is unreadable when it flips back.
+ *
+ * These rules repaint the SVG from the AGEM tokens instead. `!important` is
+ * required and deliberate: mermaid writes its colours both into a <style>
+ * block inside the SVG and into inline style attributes, and a stylesheet
+ * declaration only beats an inline one when it is marked important. Because
+ * the values are `var(--color-*)`, the same rendered SVG follows the theme
+ * with no re-render.
+ *
+ * Surfaces, in order of depth: the frame is --color-card, a cluster band is
+ * --color-muted, a node is --color-background. Lines and arrowheads are
+ * --color-muted-foreground, all text is --color-foreground.
+ *
+ * Wrap the rendered SVG in `.dgem-mermaid`. Diagram-specific colour coding
+ * (a status, a delivery stream, a brand category) stays in the consuming app:
+ * override by shape id there, on top of this baseline.
+ */
+
+@layer components {
+
+/* ═════════════════════════════════════════════
+   FRAME + CANVAS
+   ═════════════════════════════════════════════ */
+.dgem-mermaid-frame {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.dgem-mermaid {
+  color: var(--color-foreground);
+}
+.dgem-mermaid svg {
+  max-width: 100%;
+  height: auto;
+  font-family: var(--font-sans) !important;
+}
+
+/* A floating control over the diagram (zoom, fit, full screen): the surface
+   shows through, so the diagram is never fully hidden behind the buttons. */
+.dgem-mermaid-control {
+  background-color: color-mix(in srgb, var(--color-card) 80%, transparent) !important;
+  backdrop-filter: blur(4px);
+}
+
+/* ═════════════════════════════════════════════
+   TEXT
+   Mermaid renders labels both as SVG <text> and as HTML inside <foreignObject>,
+   so both need the token.
+   ═════════════════════════════════════════════ */
+.dgem-mermaid text,
+.dgem-mermaid tspan,
+.dgem-mermaid .nodeLabel,
+.dgem-mermaid .edgeLabel,
+.dgem-mermaid .cluster-label,
+.dgem-mermaid .label,
+.dgem-mermaid .titleText,
+.dgem-mermaid .messageText,
+.dgem-mermaid .loopText,
+.dgem-mermaid .noteText,
+.dgem-mermaid .labelText,
+.dgem-mermaid .sectionTitle,
+.dgem-mermaid .taskText,
+.dgem-mermaid .stateLabel,
+.dgem-mermaid foreignObject div,
+.dgem-mermaid foreignObject span,
+.dgem-mermaid foreignObject p {
+  fill: var(--color-foreground) !important;
+  color: var(--color-foreground) !important;
+  font-family: var(--font-sans) !important;
+}
+
+/* ═════════════════════════════════════════════
+   FLOWCHART / GRAPH
+   ═════════════════════════════════════════════ */
+.dgem-mermaid .node rect,
+.dgem-mermaid .node circle,
+.dgem-mermaid .node ellipse,
+.dgem-mermaid .node polygon,
+.dgem-mermaid .node path,
+.dgem-mermaid .label-container,
+.dgem-mermaid .basic.label-container {
+  fill: var(--color-background) !important;
+  stroke: var(--color-border) !important;
+  stroke-width: 1px !important;
+}
+
+/* A cluster is a band behind a group of nodes, one step down from the node. */
+.dgem-mermaid .cluster rect,
+.dgem-mermaid .cluster polygon,
+.dgem-mermaid .cluster path {
+  fill: var(--color-muted) !important;
+  stroke: var(--color-border) !important;
+}
+
+/* Edges and their arrowheads. */
+.dgem-mermaid .edgePath .path,
+.dgem-mermaid .flowchart-link,
+.dgem-mermaid .relation,
+.dgem-mermaid .transition,
+.dgem-mermaid path.link {
+  stroke: var(--color-muted-foreground) !important;
+  fill: none !important;
+}
+.dgem-mermaid marker path,
+.dgem-mermaid marker circle,
+.dgem-mermaid .arrowheadPath,
+.dgem-mermaid .marker {
+  fill: var(--color-muted-foreground) !important;
+  stroke: var(--color-muted-foreground) !important;
+}
+/* An open arrowhead is a stroke, not a filled shape. */
+.dgem-mermaid .marker.cross,
+.dgem-mermaid marker path.arrowMarkerPath {
+  fill: none !important;
+}
+
+/* The chip an edge label sits on, so a label crossing a line stays readable.
+   Mermaid 11 nests the text as `.edgeLabel > foreignObject > div.labelBkg >
+   span.edgeLabel > p` and bakes a literal `background-color` onto the outer
+   `.edgeLabel` and onto that `p`. Miss either and the chip keeps the colour of
+   whichever theme it was rendered in, which is the one element that survives a
+   theme flip wearing the wrong paint. */
+.dgem-mermaid .edgeLabel,
+.dgem-mermaid .edgeLabel rect,
+.dgem-mermaid .edgeLabel .labelBkg,
+.dgem-mermaid .labelBkg,
+.dgem-mermaid .edgeLabel foreignObject > div,
+.dgem-mermaid .edgeLabel foreignObject span.edgeLabel,
+.dgem-mermaid .edgeLabel p {
+  background-color: var(--color-card) !important;
+  fill: var(--color-card) !important;
+  opacity: 1 !important;
+}
+
+/* A label on a node or a cluster sits on a surface that is already painted
+   above, so its own paragraph must stay clear. Mermaid bakes a colour here
+   too, and an opaque chip behind node text reads as a second box.
+   `.label p` is deliberately not in this list: an edge label is also wrapped
+   in `g.label`, and at equal specificity the later rule would win and strip
+   the chip the rule above just painted. */
+.dgem-mermaid .nodeLabel p,
+.dgem-mermaid .cluster-label p {
+  background-color: transparent !important;
+}
+
+/* ═════════════════════════════════════════════
+   SEQUENCE
+   ═════════════════════════════════════════════ */
+.dgem-mermaid .actor,
+.dgem-mermaid rect.actor,
+.dgem-mermaid .labelBox,
+.dgem-mermaid .note,
+.dgem-mermaid rect.note {
+  fill: var(--color-background) !important;
+  stroke: var(--color-border) !important;
+}
+.dgem-mermaid text.actor,
+.dgem-mermaid text.actor > tspan {
+  fill: var(--color-foreground) !important;
+  stroke: none !important;
+}
+.dgem-mermaid .actor-line,
+.dgem-mermaid .messageLine0,
+.dgem-mermaid .messageLine1,
+.dgem-mermaid .loopLine {
+  stroke: var(--color-muted-foreground) !important;
+}
+.dgem-mermaid .activation0,
+.dgem-mermaid .activation1,
+.dgem-mermaid .activation2 {
+  fill: var(--color-muted) !important;
+  stroke: var(--color-border) !important;
+}
+/* A note is an aside: the accent marks it without a second fill colour. */
+.dgem-mermaid rect.note {
+  stroke: var(--color-accent) !important;
+}
+
+/* ═════════════════════════════════════════════
+   CLASS / STATE / ER
+   ═════════════════════════════════════════════ */
+.dgem-mermaid .classGroup rect,
+.dgem-mermaid .statediagram-state rect,
+.dgem-mermaid .statediagram-cluster rect,
+.dgem-mermaid .er.entityBox,
+.dgem-mermaid .er.attributeBoxOdd,
+.dgem-mermaid .node .divider,
+.dgem-mermaid .statediagram-note rect {
+  fill: var(--color-background) !important;
+  stroke: var(--color-border) !important;
+}
+.dgem-mermaid .er.attributeBoxEven,
+.dgem-mermaid .statediagram-cluster.statediagram-cluster-alt rect {
+  fill: var(--color-card) !important;
+  stroke: var(--color-border) !important;
+}
+.dgem-mermaid .classGroup line,
+.dgem-mermaid .er.relationshipLine {
+  stroke: var(--color-border) !important;
+}
+/* Start and end markers are solid on purpose: they anchor the flow. */
+.dgem-mermaid .node circle.state-start,
+.dgem-mermaid .start-state,
+.dgem-mermaid .statediagram-state .end-state-inner {
+  fill: var(--color-foreground) !important;
+  stroke: var(--color-foreground) !important;
+}
+
+/* ═════════════════════════════════════════════
+   GANTT
+   Alternating section bands, neutral task bars. Colour-code the bars per
+   category in the consuming app.
+   ═════════════════════════════════════════════ */
+.dgem-mermaid .section0,
+.dgem-mermaid .section2 {
+  fill: var(--color-muted) !important;
+  opacity: 1 !important;
+}
+.dgem-mermaid .section1,
+.dgem-mermaid .section3 {
+  fill: var(--color-card) !important;
+  opacity: 1 !important;
+}
+.dgem-mermaid .task0,
+.dgem-mermaid .task1,
+.dgem-mermaid .task2,
+.dgem-mermaid .task3,
+.dgem-mermaid rect.task {
+  fill: var(--color-primary) !important;
+  stroke: var(--color-primary) !important;
+}
+.dgem-mermaid .active0,
+.dgem-mermaid .active1,
+.dgem-mermaid .active2,
+.dgem-mermaid .active3 {
+  fill: var(--color-accent) !important;
+  stroke: var(--color-accent) !important;
+}
+.dgem-mermaid .done0,
+.dgem-mermaid .done1,
+.dgem-mermaid .done2,
+.dgem-mermaid .done3 {
+  fill: var(--color-muted) !important;
+  stroke: var(--color-muted-foreground) !important;
+}
+.dgem-mermaid .grid .tick line {
+  stroke: var(--color-border) !important;
+}
+.dgem-mermaid .grid path {
+  stroke: none !important;
+}
+.dgem-mermaid .today {
+  stroke: var(--color-destructive) !important;
+}
+
+/* ═════════════════════════════════════════════
+   PIE
+   ═════════════════════════════════════════════ */
+.dgem-mermaid .pieOuterCircle,
+.dgem-mermaid .pieCircle {
+  stroke: var(--color-border) !important;
+}
+.dgem-mermaid .slice {
+  fill: var(--color-foreground) !important;
+  stroke: none !important;
+}
+
+}
