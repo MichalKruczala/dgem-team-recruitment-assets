@@ -20,7 +20,15 @@ npm run dev
 
 Then open http://localhost:5173. Use `npm run build` for a type-checked production build.
 
-The app uses the design system in [`0000-design-system-master/`](./0000-design-system-master) through a local `file:` dependency, so keep that folder next to `ledgerlight/`.
+### Design system (not included)
+
+The UI is styled with the proprietary DGEM design system (`@dgem/design-system`). It is licensed for Capgemini use only, so it is **not part of this repository**. The app expects it, as supplied with the task, at this path next to `ledgerlight/`:
+
+```
+0000-design-system-master/0000-design-system-master/
+```
+
+Place it there before `npm install`; `package.json` installs it through a local `file:` dependency.
 
 ## Data flow
 

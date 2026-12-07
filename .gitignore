@@ -16,8 +16,11 @@ ledgerlight/scripts/record-teleprompter.mjs
 ledgerlight/scripts/demo-timeline.mjs
 ledgerlight/scripts/generate-one-pager.mjs
 
-# Recruitment task material
+# Recruitment task material (kept locally, never committed)
+0000-design-system-master/
+Guides/
+DGEM Prototyping Specialist - Role description and use case.pdf
+dgem-llm-gateway.vsix
 *.pdf
 *.zip
 *.vsix
-Guides/
