@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.log
+
+# OS and editor files
+.DS_Store
+
+# Demo recording and slide tooling (kept locally, not part of the submission)
+demo-recording/
+*.mp4
+*.webm
+demo-timeline.json
+ledgerlight/scripts/record-demo.mjs
+ledgerlight/scripts/record-teleprompter.mjs
+ledgerlight/scripts/demo-timeline.mjs
+ledgerlight/scripts/generate-one-pager.mjs
+
+# Recruitment task material
+*.pdf
+*.zip
+*.vsix
+Guides/

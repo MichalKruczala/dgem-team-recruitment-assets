@@ -1,11 +1,31 @@
 import { AlertTriangle, CheckCircle2, CircleAlert } from "lucide-react";
 import { useState } from "react";
 import { cn } from "../../lib/cn";
-import type { CaseField, FieldGroup } from "../../types/case";
+import type { CaseField } from "../../types/case";
 
-const GROUPS: FieldGroup[] = ["Document", "Matching", "Amounts", "Vendor", "Workflow"];
+/** Suspected fields first, then warnings. Verified fields are not included. */
+export function flaggedFields(fields: CaseField[]): CaseField[] {
+  const suspected = fields.filter((f) => f.isSuspected);
+  const warnings = fields.filter((f) => !f.isSuspected && f.status === "warning");
+  return [...suspected, ...warnings];
+}
 
-function FieldCell({ f }: { f: CaseField }) {
+/** A verified field as a compact outlined tile (green border, no fill) reading `Label: Value`, source tag on the
+ *  right. If label and value do not fit together, the value wraps onto the line directly underneath the label. */
+export function FieldRow({ f }: { f: CaseField }) {
+  return (
+    <div className="flex items-baseline justify-between gap-x-3 rounded-md border border-green/50 px-3 py-1.5">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+        <span className="text-caption text-muted-foreground">{f.label}:</span>
+        <span className="min-w-0 break-words text-body font-medium">{f.value}</span>
+      </div>
+      <span className="shrink-0 text-caption text-muted-foreground">{f.source}</span>
+    </div>
+  );
+}
+
+/** One field as a card: red for suspected, amber for warnings, plain for verified. */
+export function FieldCell({ f }: { f: CaseField }) {
   const flagged = f.isSuspected;
   const warn = !flagged && f.status === "warning";
   return (
@@ -39,33 +59,27 @@ function FieldCell({ f }: { f: CaseField }) {
   );
 }
 
-interface FieldGridProps {
-  fields: CaseField[];
-  /** Compact = single column list (modal sidebar). */
-  compact?: boolean;
-}
-
-/** All case fields; anything with `isSuspected: true` renders red, warnings amber. */
-export function FieldGrid({ fields, compact = false }: FieldGridProps) {
-  const flaggedCount = fields.filter((f) => f.isSuspected).length;
-  const warnCount = fields.filter((f) => !f.isSuspected && f.status === "warning").length;
+/** All case fields: flagged ones as red/amber cards first, then the verified ones as compact outlined tiles. */
+export function FieldGrid({ fields }: { fields: CaseField[] }) {
+  const flagged = flaggedFields(fields);
+  const verified = fields.filter((f) => !f.isSuspected && f.status !== "warning");
   const [onlyFlagged, setOnlyFlagged] = useState(false);
-  const shown = onlyFlagged ? fields.filter((f) => f.isSuspected || f.status === "warning") : fields;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3 text-caption">
         <span className="inline-flex items-center gap-1 text-danger-foreground">
           <CircleAlert size={14} aria-hidden="true" />
-          {flaggedCount} suspected
+          {fields.filter((f) => f.isSuspected).length} suspected
         </span>
         <span className="inline-flex items-center gap-1 text-warning-foreground">
           <AlertTriangle size={14} aria-hidden="true" />
-          {warnCount} warning{warnCount === 1 ? "" : "s"}
+          {flagged.length - fields.filter((f) => f.isSuspected).length} warning
+          {flagged.length - fields.filter((f) => f.isSuspected).length === 1 ? "" : "s"}
         </span>
         <span className="inline-flex items-center gap-1 text-success-foreground">
           <CheckCircle2 size={14} aria-hidden="true" />
-          {fields.length - flaggedCount - warnCount} verified
+          {verified.length} verified
         </span>
         <button
           type="button"
@@ -77,29 +91,20 @@ export function FieldGrid({ fields, compact = false }: FieldGridProps) {
         </button>
       </div>
 
-      {compact ? (
+      {flagged.length > 0 && (
         <div className="flex flex-col gap-2">
-          {[...shown]
-            .sort((a, b) => Number(b.isSuspected) - Number(a.isSuspected))
-            .map((f) => (
-              <FieldCell key={f.key} f={f} />
-            ))}
+          {flagged.map((f) => (
+            <FieldCell key={f.key} f={f} />
+          ))}
         </div>
-      ) : (
-        GROUPS.map((g) => {
-          const groupFields = shown.filter((f) => f.group === g);
-          if (groupFields.length === 0) return null;
-          return (
-            <div key={g} className="flex flex-col gap-2">
-              <h4 className="text-caption font-medium text-muted-foreground">{g}</h4>
-              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {groupFields.map((f) => (
-                  <FieldCell key={f.key} f={f} />
-                ))}
-              </div>
-            </div>
-          );
-        })
+      )}
+
+      {!onlyFlagged && (
+        <div className="flex flex-col gap-1.5">
+          {verified.map((f) => (
+            <FieldRow key={f.key} f={f} />
+          ))}
+        </div>
       )}
     </div>
   );

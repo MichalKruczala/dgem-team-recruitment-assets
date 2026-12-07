@@ -6,10 +6,10 @@ import { InvoiceModal } from "../components/invoice/InvoiceModal";
 import { viewPanelId, viewTabId } from "../components/layout/ViewSwitcher";
 import { useCaseStore } from "../store/useCaseStore";
 
-/** Tuck the bars away once the user is a third of the way down; bring them back at the top. */
+/** Tuck the header away once the user is a third of the way down; bring it back at the top. */
 const HIDE_AT_FRACTION = 1 / 3;
 const SHOW_AT_TOP_PX = 8;
-/** Pages that barely scroll keep their bars, otherwise hiding them would remove the scroll range itself. */
+/** Pages that barely scroll keep their header, otherwise hiding it would remove the scroll range itself. */
 const MIN_SCROLL_RANGE_PX = 400;
 
 /** Hosts the two views (statistics landing, review queue) and the overlays that belong to the queue. */
@@ -42,7 +42,7 @@ export function Dashboard() {
     };
   }, [setBarsHidden]);
 
-  // Each view starts at the top with the bars visible, so the switcher is never hidden after a switch.
+  // Each view starts at the top with the header visible, so the switcher is never hidden after a switch.
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
     setBarsHidden(false);

@@ -1,9 +1,8 @@
 import { FlaskConical, Moon, Sun } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { CURRENT_USER } from "../../lib/domain";
-import { initials } from "../../lib/format";
 import { useTheme } from "../../lib/theme";
 import { LedgerlightLogo } from "../brand/LedgerlightLogo";
+import { UserMenu } from "./UserMenu";
 import { ViewSwitcher } from "./ViewSwitcher";
 
 function Separator({ className }: { className?: string }) {
@@ -42,13 +41,7 @@ export function AppHeader() {
         >
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
         </button>
-        <span
-          className="flex h-6 w-6 select-none items-center justify-center rounded-full border border-foreground pt-px text-[9px] uppercase leading-none"
-          title={`${CURRENT_USER.name} · ${CURRENT_USER.role}`}
-          aria-label={`Signed in as ${CURRENT_USER.name}, ${CURRENT_USER.role}`}
-        >
-          {initials(CURRENT_USER.name)}
-        </span>
+        <UserMenu />
       </div>
     </header>
   );

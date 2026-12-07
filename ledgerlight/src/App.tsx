@@ -1,4 +1,3 @@
-import { AppFooter } from "./components/layout/AppFooter";
 import { AppHeader } from "./components/layout/AppHeader";
 import { CollapsibleBar } from "./components/layout/CollapsibleBar";
 import { Toast } from "./components/ui/Toast";
@@ -14,9 +13,6 @@ export default function App() {
         <AppHeader />
       </CollapsibleBar>
       <Dashboard />
-      <CollapsibleBar hidden={barsHidden}>
-        <AppFooter />
-      </CollapsibleBar>
       <Toast />
     </div>
   );

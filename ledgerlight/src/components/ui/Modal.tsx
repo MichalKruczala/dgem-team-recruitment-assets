@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../../lib/cn";
 
@@ -15,10 +15,14 @@ interface ModalProps {
   footer?: ReactNode;
   children: ReactNode;
   bodyClassName?: string;
+  /** Absolutely positioned inside the header (e.g. a control centred between two panes). */
+  headerAccessory?: ReactNode;
+  /** Style for the title block, e.g. to keep a long title clear of the accessory. */
+  titleStyle?: CSSProperties;
 }
 
 /** AGEM modal: portal, two-phase exit animation, Escape, scroll lock and focus trap. */
-export function Modal({ open, onClose, title, subtitle, variant = "standard", footer, children, bodyClassName }: ModalProps) {
+export function Modal({ open, onClose, title, subtitle, variant = "standard", footer, children, bodyClassName, headerAccessory, titleStyle }: ModalProps) {
   const [mounted, setMounted] = useState(open);
   const [closing, setClosing] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -105,13 +109,14 @@ export function Modal({ open, onClose, title, subtitle, variant = "standard", fo
           variant === "confirm" && "dgem-modal--confirm",
         )}
       >
-        <div className="dgem-modal-header">
-          <div className="min-w-0">
+        <div className="dgem-modal-header relative">
+          <div className="min-w-0" style={titleStyle}>
             <h2 id={titleId} className="text-h2 font-medium">
               {title}
             </h2>
             {subtitle && <div className="mt-1 text-body text-muted-foreground">{subtitle}</div>}
           </div>
+          {headerAccessory}
           <button type="button" onClick={onClose} className="dgem-btn dgem-btn-sm dgem-btn--icon dgem-btn--ghost" aria-label="Close">
             <X size={14} />
           </button>

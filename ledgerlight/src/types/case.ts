@@ -206,5 +206,17 @@ export interface CaseFilters {
 }
 
 export type ToastType = "success" | "info" | "warning";
+/** "reply" is a simulated Communicator reply arriving: larger, and it links to the case. */
+export type ToastKind = "standard" | "reply";
+
+/** An asynchronous reply waiting in the avatar menu. `timestamp` is demo time, like the audit trail. */
+export interface AppNotification {
+  id: string;
+  caseId: string;
+  title: string;
+  summary: string;
+  timestamp: string;
+  read: boolean;
+}
 export type PanelMode = "inline" | "drawer";
 export type AppView = "overview" | "queue";

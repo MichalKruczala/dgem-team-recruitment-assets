@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
-/** Collapses a header/footer bar to zero height so the scrolling area reclaims the space. */
+/** Collapses a bar (the header) to zero height so the scrolling area reclaims the space. */
 export function CollapsibleBar({ hidden, children }: { hidden: boolean; children: ReactNode }) {
   return (
     <div

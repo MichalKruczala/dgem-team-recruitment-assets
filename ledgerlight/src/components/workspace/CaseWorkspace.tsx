@@ -1,11 +1,8 @@
 import { MousePointerClick } from "lucide-react";
 import { useSelectedCase } from "../../store/selectors";
-import { AuditTrail } from "./AuditTrail";
 import { CaseOverview } from "./CaseOverview";
-import { FieldGrid } from "./FieldGrid";
-import { FindingsPanel } from "./FindingsPanel";
 
-/** Everything about the selected case: overview, findings, decision, data and trail. */
+/** Everything about the selected case: overview card (summary and audit trail, process, findings, decision). */
 export function CaseWorkspace() {
   const c = useSelectedCase();
 
@@ -19,20 +16,8 @@ export function CaseWorkspace() {
   }
 
   return (
-    <div key={c.id} className="flex flex-col gap-6 animate-in fade-in duration-300 motion-reduce:animate-none">
+    <div key={c.id} className="animate-in fade-in duration-300 motion-reduce:animate-none">
       <CaseOverview c={c} />
-      <FindingsPanel c={c} />
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <section aria-labelledby="fields-title" className="dgem-card">
-          <div className="dgem-card-body flex flex-col gap-4">
-            <h3 id="fields-title" className="text-h3 font-medium">
-              Case data
-            </h3>
-            <FieldGrid fields={c.fields} />
-          </div>
-        </section>
-        <AuditTrail history={c.history} />
-      </div>
     </div>
   );
 }

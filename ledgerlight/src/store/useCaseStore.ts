@@ -6,7 +6,6 @@ import {
   DEMO_START,
   escalationRoleFor,
   isWriteOffEligible,
-  QUEUE_META,
   queueOf,
 } from "../lib/domain";
 import { addHours, formatMoney } from "../lib/format";
@@ -14,6 +13,7 @@ import { slaState } from "../lib/sla";
 import type {
   AnomalyType,
   ApCase,
+  AppNotification,
   AppView,
   CaseFilters,
   CaseStatus,
@@ -21,11 +21,15 @@ import type {
   PanelMode,
   QueueFilter,
   StakeholderRole,
+  ToastKind,
   ToastType,
 } from "../types/case";
 
 export const TOAST_DURATION_MS = 5000;
-const COMMUNICATOR_REPLY_MS = 3500;
+/** Long enough for the confirmation toast to fade, so the user can browse other cases while the reply is pending. */
+const COMMUNICATOR_REPLY_MS = 8000;
+/** A reply toast carries a "View case" action, so it stays up a little longer. */
+const REPLY_TOAST_DURATION_MS = 8000;
 
 const DEFAULT_FILTERS: CaseFilters = { queue: "needs_action", anomalyTypes: [], status: "all", search: "" };
 
@@ -39,11 +43,17 @@ interface CaseState {
   panelMode: PanelMode;
   drawerOpen: boolean;
   invoiceCaseId: string | null;
-  /** True while the dashboard is scrolled far enough that the header and footer bars tuck away. */
+  /** True while the dashboard is scrolled far enough that the header tucks away. */
   barsHidden: boolean;
   toastMessage: string | null;
   toastType: ToastType;
+  toastKind: ToastKind;
   toastId: number;
+  /** Set while the toast offers "View case": the notification it belongs to. */
+  toastNotificationId: string | null;
+  notifications: AppNotification[];
+  /** Bumped on every arrival; the avatar replays its attention animation when it changes. */
+  notificationPulse: number;
 
   selectCase: (id: string) => void;
   setQueue: (queue: QueueFilter) => void;
@@ -60,8 +70,11 @@ interface CaseState {
   closeInvoice: () => void;
   setBarsHidden: (hidden: boolean) => void;
 
-  showToast: (message: string, type?: ToastType) => void;
+  showToast: (message: string, type?: ToastType, kind?: ToastKind, notificationId?: string) => void;
   clearToast: () => void;
+  markNotificationsRead: () => void;
+  /** Marks the notification read, dismisses its toast and opens the case in the Review Queue. */
+  openNotification: (id: string) => void;
 
   sendToCommunicator: (id: string, note?: string) => void;
   escalateCase: (id: string, role: StakeholderRole, note?: string) => void;
@@ -78,6 +91,7 @@ interface CaseState {
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 let demoEpoch = 0;
 let eventSeq = 0;
+let notificationSeq = 0;
 
 function event(at: string, e: Omit<HistoryEvent, "id" | "at">): HistoryEvent {
   eventSeq += 1;
@@ -96,11 +110,18 @@ export const useCaseStore = create<CaseState>()((set, get) => {
 
   const findCase = (id: string) => get().cases.find((c) => c.id === id);
 
-  /** Tells the reviewer where a case went if it just left the visible queue. */
-  const queueHint = (status: CaseStatus) => {
-    const { queue } = get().filters;
-    if (queue === "all" || queueOf(status) === queue) return "";
-    return ` Find it under "${QUEUE_META[queueOf(status)].label}".`;
+  /** Adds an unread notification (the avatar reacts to it) and raises the reply toast linking to the case. */
+  const notify = (caseId: string, title: string, summary: string, type: ToastType) => {
+    const notification: AppNotification = {
+      id: `ntf-${Date.now()}-${++notificationSeq}`,
+      caseId,
+      title,
+      summary,
+      timestamp: get().demoNow,
+      read: false,
+    };
+    set((s) => ({ notifications: [notification, ...s.notifications], notificationPulse: s.notificationPulse + 1 }));
+    get().showToast(`${caseId}: ${title}. ${summary}`, type, "reply", notification.id);
   };
 
   const scheduleCommunicatorReply = (id: string) => {
@@ -137,7 +158,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
             }),
           ],
         }));
-        get().showToast(`Communicator Agent: ${target} confirmed the fix. Case closed ${late ? "after" : "within"} SLA.`, "success");
+        notify(id, `${target} confirmed the fix`, `Case closed ${late ? "after" : "within"} SLA.`, "success");
       } else {
         updateCase(id, (x) => ({
           ...x,
@@ -152,7 +173,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
             }),
           ],
         }));
-        get().showToast(`Communicator Agent: no response from ${target} yet. SLA monitor is watching.`, "info");
+        notify(id, `No response from ${target} yet`, "SLA monitor is watching the deadline.", "info");
       }
     }, COMMUNICATOR_REPLY_MS);
   };
@@ -169,7 +190,11 @@ export const useCaseStore = create<CaseState>()((set, get) => {
     barsHidden: false,
     toastMessage: null,
     toastType: "info",
+    toastKind: "standard",
     toastId: 0,
+    toastNotificationId: null,
+    notifications: [],
+    notificationPulse: 0,
 
     selectCase: (id) => set({ selectedCaseId: id }),
 
@@ -192,17 +217,37 @@ export const useCaseStore = create<CaseState>()((set, get) => {
     closeInvoice: () => set({ invoiceCaseId: null }),
     setBarsHidden: (barsHidden) => set((s) => (s.barsHidden === barsHidden ? s : { barsHidden })),
 
-    showToast: (message, type = "info") => {
+    showToast: (message, type = "info", kind = "standard", notificationId) => {
       clearTimeout(toastTimer);
       const toastId = get().toastId + 1;
-      set({ toastMessage: message, toastType: type, toastId });
-      toastTimer = setTimeout(() => {
-        if (get().toastId === toastId) set({ toastMessage: null });
-      }, TOAST_DURATION_MS);
+      set({ toastMessage: message, toastType: type, toastKind: kind, toastId, toastNotificationId: notificationId ?? null });
+      toastTimer = setTimeout(
+        () => {
+          if (get().toastId === toastId) set({ toastMessage: null, toastNotificationId: null });
+        },
+        notificationId ? REPLY_TOAST_DURATION_MS : TOAST_DURATION_MS,
+      );
     },
     clearToast: () => {
       clearTimeout(toastTimer);
-      set({ toastMessage: null });
+      set({ toastMessage: null, toastNotificationId: null });
+    },
+
+    markNotificationsRead: () =>
+      set((s) => (s.notifications.some((n) => !n.read) ? { notifications: s.notifications.map((n) => (n.read ? n : { ...n, read: true })) } : s)),
+    openNotification: (id) => {
+      const n = get().notifications.find((x) => x.id === id);
+      if (!n) return;
+      const c = findCase(n.caseId);
+      get().clearToast();
+      set((s) => ({
+        notifications: s.notifications.map((x) => (x.id === id ? { ...x, read: true } : x)),
+        activeView: "queue",
+        drawerOpen: false,
+        selectedCaseId: n.caseId,
+        // Show the case in the list too: land on the queue it now belongs to, with no other filter hiding it.
+        filters: c ? { queue: queueOf(c.caseStatus), anomalyTypes: [], status: "all", search: "" } : s.filters,
+      }));
     },
 
     sendToCommunicator: (id, note) => {
@@ -239,7 +284,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
           }),
         ],
       }));
-      get().showToast(`Sent to the Communicator Agent for follow-up with ${target}.${queueHint("handed_off")}`, "success");
+      get().showToast(`Sent to the Communicator Agent. You'll be notified when ${target} replies.`, "info");
       scheduleCommunicatorReply(id);
     },
 
@@ -265,7 +310,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
           }),
         ],
       }));
-      get().showToast(`Escalated to ${role}.${queueHint("escalated")}`, "warning");
+      get().showToast(`Escalated to ${role}.`, "warning");
     },
 
     proposeWriteOff: (id, justification) => {
@@ -318,7 +363,7 @@ export const useCaseStore = create<CaseState>()((set, get) => {
           }),
         ],
       }));
-      get().showToast(`Marked resolved${late ? " (after SLA)" : " within SLA"}.${queueHint("resolved")}`, late ? "warning" : "success");
+      get().showToast(`Marked resolved${late ? " (after SLA)" : " within SLA"}.`, late ? "warning" : "success");
     },
 
     dismissCase: (id, reason) => {
@@ -472,6 +517,8 @@ export const useCaseStore = create<CaseState>()((set, get) => {
         filters: DEFAULT_FILTERS,
         invoiceCaseId: null,
         drawerOpen: false,
+        notifications: [],
+        notificationPulse: 0,
       });
       get().showToast(`Demo reset: ${cases.length} mocked cases restored and the clock rewound.`, "info");
     },

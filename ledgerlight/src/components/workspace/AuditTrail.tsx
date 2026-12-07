@@ -19,50 +19,49 @@ const TONE_CLASS: Record<HistoryTone, string> = {
   error: "bg-red-50 text-red-700",
 };
 
-/** Proof of work: every agent step, handoff and human decision, newest first. */
+/** Proof of work: every agent step, handoff and human decision, newest first. Compact enough for the narrow
+ *  left column of the case card; nothing is dropped, only the spacing and type are tighter. */
 export function AuditTrail({ history }: { history: HistoryEvent[] }) {
   const events = [...history].reverse();
 
   return (
-    <section aria-labelledby="audit-title" className="dgem-card h-full">
-      <div className="dgem-card-body flex h-full flex-col gap-4">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 id="audit-title" className="text-h3 font-medium">
-            Audit &amp; handoff trail
-          </h3>
-          <span className="text-caption text-muted-foreground">{history.length} events · newest first</span>
-        </div>
-        <ol className="dgem-scrollbar flex max-h-[520px] flex-col overflow-y-auto pr-2">
-          {events.map((e, i) => {
-            const Icon = ACTOR_ICON[e.actorType];
-            const last = i === events.length - 1;
-            return (
-              <li key={e.id} className="relative flex gap-3 pb-4 last:pb-0">
-                {!last && <span className="absolute bottom-0 left-4 top-8 w-px bg-border" aria-hidden="true" />}
-                <span className={cn("relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full", TONE_CLASS[e.tone])}>
-                  <Icon size={16} aria-hidden="true" />
-                </span>
-                <div className="min-w-0 flex-1 pt-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                    <span className="text-body font-medium">{e.title}</span>
-                    <time className="text-caption tabular-nums text-muted-foreground" dateTime={e.at}>
-                      {formatDateTime(e.at)}
-                    </time>
-                  </div>
-                  <div className="text-caption text-muted-foreground">{e.actor}</div>
-                  {e.detail && <p className="mt-1 text-body text-pretty">{e.detail}</p>}
-                  {e.target && (
-                    <span className="dgem-tag dgem-tag-grey mt-2">
-                      <ArrowRight size={12} aria-hidden="true" />
-                      {e.target}
-                    </span>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+    <section aria-labelledby="audit-title" className="flex flex-col gap-3 border-t border-border pt-6">
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 id="audit-title" className="text-h4 font-medium">
+          Audit &amp; handoff trail
+        </h3>
+        <span className="text-caption text-muted-foreground">{history.length} events · newest first</span>
       </div>
+      <ol className="flex flex-col">
+        {events.map((e, i) => {
+          const Icon = ACTOR_ICON[e.actorType];
+          const last = i === events.length - 1;
+          return (
+            <li key={e.id} className="relative flex gap-2 pb-3 last:pb-0">
+              {!last && <span className="absolute bottom-0 left-3 top-6 w-px bg-border" aria-hidden="true" />}
+              <span className={cn("relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full", TONE_CLASS[e.tone])}>
+                <Icon size={12} aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="text-caption font-medium leading-snug">{e.title}</div>
+                <div className="text-caption text-muted-foreground">
+                  {e.actor} ·{" "}
+                  <time className="tabular-nums" dateTime={e.at}>
+                    {formatDateTime(e.at)}
+                  </time>
+                </div>
+                {e.detail && <p className="mt-0.5 text-caption leading-snug text-pretty">{e.detail}</p>}
+                {e.target && (
+                  <span className="dgem-tag dgem-tag-grey mt-1">
+                    <ArrowRight size={12} aria-hidden="true" />
+                    {e.target}
+                  </span>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

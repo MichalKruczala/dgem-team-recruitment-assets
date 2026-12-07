@@ -30,6 +30,10 @@ export function AnomalyMixChart({ data }: { data: Kpis["byType"] }) {
                 fontSize: 12,
                 color: "var(--color-foreground)",
               }}
+              // Recharts colours each row with its series fill, falling back to black for "Open" (its bars are coloured
+              // per Cell, so the series has no fill). Pin rows and the title to the theme foreground instead.
+              itemStyle={{ color: "var(--color-foreground)" }}
+              labelStyle={{ color: "var(--color-foreground)", fontWeight: 500 }}
             />
             <Bar dataKey="open" name="Open" stackId="a">
               {data.map((d) => (

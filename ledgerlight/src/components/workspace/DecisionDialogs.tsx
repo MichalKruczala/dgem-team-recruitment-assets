@@ -9,6 +9,8 @@ import { Modal } from "../ui/Modal";
 import { RadioGroup } from "../ui/RadioGroup";
 
 interface DialogProps {
+  /** Runs after the action is confirmed and the dialog has closed (e.g. to close a parent modal). */
+  onDone?: () => void;
   open: boolean;
   c: ApCase;
   onClose: () => void;
@@ -26,7 +28,7 @@ function NoteField({ label, value, onChange, placeholder }: { label: string; val
   );
 }
 
-export function EscalateDialog({ open, c, onClose, defaultRole, roles }: DialogProps & { defaultRole: StakeholderRole; roles: StakeholderRole[] }) {
+export function EscalateDialog({ open, c, onClose, onDone, defaultRole, roles }: DialogProps & { defaultRole: StakeholderRole; roles: StakeholderRole[] }) {
   const escalateCase = useCaseStore((s) => s.escalateCase);
   const [role, setRole] = useState<StakeholderRole>(defaultRole);
   const [note, setNote] = useState("");
@@ -57,6 +59,7 @@ export function EscalateDialog({ open, c, onClose, defaultRole, roles }: DialogP
             onClick={() => {
               escalateCase(c.id, role, note.trim());
               onClose();
+              onDone?.();
             }}
           >
             Escalate to {role}
@@ -81,7 +84,7 @@ export function EscalateDialog({ open, c, onClose, defaultRole, roles }: DialogP
   );
 }
 
-export function WriteOffDialog({ open, c, onClose }: DialogProps) {
+export function WriteOffDialog({ open, c, onClose, onDone }: DialogProps) {
   const proposeWriteOff = useCaseStore((s) => s.proposeWriteOff);
   const [justification, setJustification] = useState("");
   const criteria = writeOffCriteria(c);
@@ -110,6 +113,7 @@ export function WriteOffDialog({ open, c, onClose }: DialogProps) {
             onClick={() => {
               proposeWriteOff(c.id, justification.trim());
               onClose();
+              onDone?.();
             }}
           >
             {eligible ? "Submit proposal" : "Submit as exception"}
@@ -149,7 +153,7 @@ export function WriteOffDialog({ open, c, onClose }: DialogProps) {
   );
 }
 
-export function DismissDialog({ open, c, onClose }: DialogProps) {
+export function DismissDialog({ open, c, onClose, onDone }: DialogProps) {
   const dismissCase = useCaseStore((s) => s.dismissCase);
   const [reason, setReason] = useState("");
 
@@ -175,6 +179,7 @@ export function DismissDialog({ open, c, onClose }: DialogProps) {
             onClick={() => {
               dismissCase(c.id, reason.trim());
               onClose();
+              onDone?.();
             }}
           >
             Dismiss case

@@ -132,7 +132,7 @@ export function GlobalFilters({ variant }: GlobalFiltersProps) {
               type="button"
               onClick={() => {
                 setPanelMode("drawer");
-                showToast("Cases and filters moved to the side panel. Hover the right edge to open it.", "info");
+                showToast("Cases and filters moved to the side panel.", "info");
               }}
               className="dgem-btn dgem-btn-md dgem-btn--outlined gap-2"
             >

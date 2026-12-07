@@ -1,6 +1,7 @@
 import { CircleAlert } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
+import { useCaseStore } from "../../store/useCaseStore";
 import type { ApCase } from "../../types/case";
 import { AnomalyBadge } from "../ui/AnomalyBadge";
 import { StatusPill } from "../ui/StatusPill";
@@ -18,6 +19,7 @@ export function DecisionPane({ c }: { c: ApCase }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const decideRef = useRef<HTMLDivElement>(null);
   const [barVisible, setBarVisible] = useState(false);
+  const closeInvoice = useCaseStore((s) => s.closeInvoice);
 
   const evaluate = useCallback(() => {
     const scroller = scrollRef.current;
@@ -45,8 +47,8 @@ export function DecisionPane({ c }: { c: ApCase }) {
   }, [evaluate]);
 
   return (
-    <div className="relative min-h-0">
-      <div ref={scrollRef} className="dgem-scrollbar relative max-h-[72vh] overflow-y-auto pr-2">
+    <div className="relative min-h-0 rounded-lg border border-border bg-background p-4 shadow-sm">
+      <div ref={scrollRef} className="dgem-scrollbar relative max-h-[calc(72vh-2rem-2px)] overflow-y-auto pr-2">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -67,12 +69,12 @@ export function DecisionPane({ c }: { c: ApCase }) {
 
           <div className="flex flex-col gap-2">
             <h4 className="text-h4 font-medium">System vs. extracted data</h4>
-            <FieldGrid fields={c.fields} compact />
+            <FieldGrid fields={c.fields} />
           </div>
 
           <div ref={decideRef} className="flex flex-col gap-2">
             <h4 className="text-h4 font-medium">Decide</h4>
-            <CaseActions c={c} layout="stack" />
+            <CaseActions c={c} layout="stack" onActionDone={closeInvoice} />
           </div>
         </div>
       </div>
@@ -82,11 +84,11 @@ export function DecisionPane({ c }: { c: ApCase }) {
         aria-label="Quick decision"
         inert={!barVisible}
         className={cn(
-          "absolute bottom-0 left-0 right-2 z-10 rounded-lg border border-border bg-background p-3 shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+          "absolute bottom-4 left-4 right-6 z-10 rounded-lg border border-border bg-background p-4 shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
           barVisible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
         )}
       >
-        <CaseActions c={c} layout="bar" />
+        <CaseActions c={c} layout="bar" onActionDone={closeInvoice} />
       </div>
     </div>
   );

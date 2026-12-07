@@ -7,6 +7,8 @@ export interface FlowStep {
   key: string;
   label: string;
   caption: string;
+  /** "accent" highlights the caption (used for the agent's confidence figure). */
+  captionTone?: "accent";
   state: StepState;
   /** The one stage the case currently sits in. */
   current: boolean;
@@ -39,6 +41,7 @@ export function agentFlow(c: ApCase, now: string): FlowStep[] {
     key: "analysis",
     label: "Anomaly & root cause",
     caption: c.dataComplete ? `${c.recommendation.confidence}% confidence` : "Paused on partial data",
+    captionTone: c.dataComplete ? "accent" : undefined,
     state: c.dataComplete ? "complete" : "disabled",
   };
   const recommend: Omit<FlowStep, "current"> = {
